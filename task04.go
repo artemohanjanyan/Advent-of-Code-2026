@@ -8,37 +8,36 @@ const colors = "roygbv"
 
 func solve(instruction string) int {
 	n := len(instruction)
-	arr := []rune(instruction)
 	for i := range n {
-		var rec func(int) bool
-		rec = func(j int) bool {
-			//fmt.Println(i, j, string(arr))
-			if j >= n {
-				return true
-			}
-			if j <= i {
-				if instruction[j] == '?' {
-					for _, c := range colors {
-						arr[j] = c
-						if rec(j + 1) {
-							return true
+		outerFlag := true
+		for j := range i + 1 {
+			var c byte
+			innerFlag := true
+			if instruction[j] == '?' {
+				for k := j + i + 1; k < n; k += i + 1 {
+					if instruction[k] != '?' {
+						if c == 0 {
+							c = instruction[k]
+						} else if c != instruction[k] {
+							innerFlag = false
+							break
 						}
 					}
-					return false
-				} else {
-					return rec(j+1)
 				}
 			} else {
-				if instruction[j] == '?' {
-					arr[j] = arr[j - i - 1]
+				for k := j + i + 1; k < n; k += i + 1 {
+					if instruction[k] != '?' && instruction[k] != instruction[j] {
+						innerFlag = false
+						break
+					}
 				}
-				if arr[j] != arr[j - i - 1] {
-					return false
-				}
-				return rec(j + 1)
+			}
+			if !innerFlag {
+				outerFlag = false
+				break
 			}
 		}
-		if rec(0) {
+		if outerFlag {
 			return i + 1
 		}
 	}
