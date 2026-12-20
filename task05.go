@@ -61,15 +61,15 @@ func press(button Button, display int) int {
 	case ButtonBksp:
 		return display / 10
 	default:
-		return -1
+		panic("unknown button type")
 	}
 }
 
-func solve2(buttons []Button, results *map[int]bool, display int) {
-	if display > 9999 || (*results)[display] {
+func solve2(buttons []Button, results map[int]bool, display int) {
+	if display > 9999 || results[display] {
 		return
 	}
-	(*results)[display] = true
+	results[display] = true
 
 	for _, button := range buttons {
 		solve2(buttons, results, press(button, display))
@@ -79,7 +79,7 @@ func solve2(buttons []Button, results *map[int]bool, display int) {
 func main() {
 	// [9] [*9] [/2] [1->9] [oct] [bksp]
 	/*
-		buttons := [...]Button{
+		buttons := []Button{
 			{t: ButtonAppend, a: 9},
 			{t: ButtonMul, a: 9},
 			{t: ButtonDiv, a: 2},
@@ -90,7 +90,7 @@ func main() {
 	*/
 
 	// [*6] [1->9] [9] [3] [0->4] [oct] [bksp] [/3] [*5]
-	buttons := [...]Button{
+	buttons := []Button{
 		{t: ButtonMul, a: 6},
 		{t: ButtonReplace, a: 1, b: 9},
 		{t: ButtonAppend, a: 9},
@@ -118,21 +118,54 @@ func main() {
 	}
 
 	slices.Sort(results)
-
+	results = slices.Compact(results)
 	ans := 0
-	for i, res := range results {
-		if i == 0 || results[i-1] != res {
-			ans += res
-		}
+	for _, res := range results {
+		ans += res
 	}
 
 	fmt.Println(ans)
 
 	results2 := map[int]bool{}
-	solve2(buttons[:], &results2, 0)
+	solve2(buttons, results2, 0)
 	ans = 0
 	for res := range results2 {
 		ans += res
 	}
 	fmt.Println(ans)
 }
+
+// Review comment from Claude Code:
+//
+// Printing buttons for debugging, given b := Button{t: ButtonReplace, a: 1, b: 9}
+//
+// Without any changes:
+//
+//	fmt.Printf("%v\n", b)  // {3 1 9}, same as Println
+//	fmt.Printf("%+v\n", b) // {t:3 a:1 b:9}
+//	fmt.Printf("%#v\n", b) // main.Button{t:3, a:1, b:9}
+//
+// To print enum names instead of numbers, add a String() method,
+// fmt calls it for %v and %s (%d still prints the number):
+//
+//	var buttonNames = [...]string{
+//		ButtonAppend:  "Append",
+//		ButtonMul:     "Mul",
+//		ButtonDiv:     "Div",
+//		ButtonReplace: "Replace",
+//		ButtonOct:     "Oct",
+//		ButtonBksp:    "Bksp",
+//	}
+//
+//	func (t ButtonType) String() string { return buttonNames[t] }
+//
+//	fmt.Printf("%v %d %d\n", b.t, b.a, b.b) // Replace 1 9
+//
+// Printing the whole b still shows 3, because fmt can't call methods on
+// unexported fields. Either rename t to T, or add String() to Button too:
+//
+//	func (b Button) String() string {
+//		return fmt.Sprintf("%v(%d, %d)", b.t, b.a, b.b)
+//	}
+//
+//	fmt.Println(b) // Replace(1, 9)
