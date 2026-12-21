@@ -21,8 +21,7 @@ func main() {
 			break
 		}
 		fmt.Scan(&to_string)
-		to_string_parts := strings.Split(to_string, ",")
-		for _, to_str := range to_string_parts {
+		for to_str := range strings.SplitSeq(to_string, ",") {
 			to, _ := strconv.Atoi(to_str)
 			graph[from] = append(graph[from], to)
 			graph[to] = append(graph[to], from)
@@ -73,8 +72,8 @@ func main() {
 	row := []int{zero}
 	for {
 		row = append(row, next)
-		prev_coord := coords[prev]
-		next_coord := Point{prev_coord.x + 1, prev_coord.y}
+		next_coord := coords[prev]
+		next_coord.x++
 		coords[next] = next_coord
 		if len(graph[next]) != 3 {
 			break
@@ -97,7 +96,8 @@ func main() {
 			point_coord := coords[point]
 			for _, to := range graph[point] {
 				if _, ok := coords[to]; !ok {
-					to_coord := Point{point_coord.x, point_coord.y + 1}
+					to_coord := point_coord
+					to_coord.y++
 					coords[to] = to_coord
 					next_row = append(next_row, to)
 					break
